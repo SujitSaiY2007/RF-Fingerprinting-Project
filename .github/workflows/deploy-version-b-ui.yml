@@ -2,7 +2,7 @@ name: Deploy Version-B Demonstrator
 on:
   push:
     branches: [main]
-    paths: ['ui/**', '.github/workflows/deploy-version-b-ui.yml']
+    paths: ['demo_website/**', '.github/workflows/deploy-version-b-ui.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,8 +26,8 @@ jobs:
         run: |
           rm -rf site
           mkdir -p site site/ui
-          cp -R ui/. site/
-          cp -R ui/. site/ui/
+          cp -R demo_website/. site/
+          cp -R demo_website/. site/ui/
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

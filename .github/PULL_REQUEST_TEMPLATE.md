@@ -29,5 +29,5 @@
 - [ ] I tested or otherwise validated the change appropriately.
 - [ ] I did not claim evidence that has not been generated.
 - [ ] Relevant documentation was updated.
-- [ ] Significant decisions were recorded in `docs/06_continuity/DECISIONS.md`.
+- [ ] Significant decisions were recorded in `docs/status/DECISIONS.md`.
 - [ ] Large/raw datasets are not unnecessarily committed to Git.
