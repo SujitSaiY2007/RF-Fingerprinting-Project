@@ -1,4 +1,11 @@
+# Core (all Track B experiments and tests)
 numpy>=1.24
+pandas>=2.0
+pyarrow>=14.0
 scikit-learn>=1.3
+scipy>=1.10
+psutil>=5.9
 pytest>=7.0
-torch>=2.1
+
+# Optional: only for the Track A CNN scripts (d4/d5 CNN). Install with `pip install torch`.
+# torch>=2.1

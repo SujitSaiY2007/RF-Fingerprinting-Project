@@ -230,3 +230,11 @@ For all future Track-B machine learning evaluations on ManySig:
    - **Date Holdout (Temporal Generalization):** Train on early dates (e.g. Days 1–3); evaluate on later dates (e.g. Day 4).
    - **Transmitter Holdout (Open-Set Security):** Train on known transmitters; evaluate unknown detection on held-out transmitters.
    - **Equalization Holdout (Preprocessing Invariance):** Train on raw bursts; evaluate on equalized bursts (or vice versa).
+
+## DEC-036 — Repository restructure for review and publication (2026-12-03)
+The repository was reorganised so a reviewer can understand it without prior context:
+1. Code, scripts, configs, tests and results are grouped by track: `track_a_smorffi` (frozen SMoRFFI pipeline) and `track_b_wisig` (current ManySig study). The dataset-independent security layer lives in `src/authentication/`.
+2. Stage-coded file names (`smorffi_d3.py`, `run_manysig_exp_b2_01.py`) were replaced by descriptive names; experiment IDs (EXP-B2-01 etc.) and stage IDs (D4 to D10) are kept in script names because the reports cite them.
+3. `experiments/` was renamed `results/`, and `ui/` was renamed `demo_website/` (the GitHub Pages workflow still also publishes it under `/ui/`, so old links keep working).
+4. AI-chat handoff notes, superseded documents, overlapping demo release notes and the unused ORACLE loader were moved to `archive/` rather than deleted.
+5. Result JSON files were not edited; their embedded paths are historical provenance. `docs/FILE_MOVES.md` maps every old path to its new one.
