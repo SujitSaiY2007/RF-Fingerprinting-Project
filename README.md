@@ -112,7 +112,7 @@ RF-Fingerprinting-Project/
 │   │   ├── PHASE_4_FORENSIC_AUDIT_REPORT.md
 │   │   └── MASTER_EXECUTION_PLAN_PHASES_3_4_5.md
 │   └── 06_continuity/                       # Formal decision records (DECISIONS.md)
-├── experiments/track_b/                     # Authoritative machine-readable experimental results
+├── results/track_b_wisig/                     # Authoritative machine-readable experimental results
 │   ├── exp_b2_01_matched_rx_results.json
 │   ├── exp_b2_02_cross_rx_results.json
 │   ├── exp_b2_03_temporal_results.json
@@ -168,15 +168,15 @@ The real-data experimental evaluations in Track B are executed on the **WiSig Ma
 
 | Experiment ID | Focus / Research Question | Test Population | Primary Metric | Authoritative Result Artifact |
 | :--- | :--- | :--- | :--- | :--- |
-| **`EXP-B2-01`** | Matched-Receiver RF Baseline | 6,000 bursts (RX 1-1, Day 4) | 99.93% (raw) / 99.32% (eq) Acc | `experiments/track_b/exp_b2_01_matched_rx_results.json` |
-| **`EXP-B2-02`** | Cross-Receiver Spatial Generalization | 66,000 bursts (11 unseen RX) | 25.73% raw (74.21 pp drop) | `experiments/track_b/exp_b2_02_cross_rx_results.json` |
-| **`EXP-B2-03`** | Temporal Decay & Scaling | 24,000 bursts (4 dates) | 4-Fold CV: 84.42% (+/- 14.88%) | `experiments/track_b/exp_b2_03_temporal_results.json` |
-| **`EXP-B2-04`** | Synthetic IoT Community Graph | 50 devices, 5 gateways | 0 isolated nodes; 100% deterministic | `experiments/track_b/exp_b2_04_community_graph_results.json` |
-| **`EXP-B2-05`** | Community-Gated Adaptation Defense | 1,000 simulated rounds | 0% attack accept; distortion 2.72 | `experiments/track_b/exp_b2_05_community_gating_results.json` |
-| **`EXP-B3-01`** | Multi-Receiver Observation Fusion | 6,000 bursts x 5 receivers | **100.00% Soft Voting Acc** | `experiments/track_b/exp_b3_01_fusion_results.json` |
-| **`EXP-B3-02`** | Open-Set Transmitter Identification | 4,000 known + 2,000 unknown | **100.00% Unknown Rejection** | `experiments/track_b/exp_b3_02_open_set_results.json` |
-| **`EXP-B4-01`** | Integrated Community Defense Engine | 1,000 matched threat rounds | **0.00% Contamination Rate** | `experiments/track_b/exp_b4_01_integrated_defense_results.json` |
-| **`PHASE-5`** | Master Evaluation & Synthesis | Complete Collated Suite | **126k consensus rounds/sec** | `experiments/track_b/phase5_comprehensive_evaluation_results.json` |
+| **`EXP-B2-01`** | Matched-Receiver RF Baseline | 6,000 bursts (RX 1-1, Day 4) | 99.93% (raw) / 99.32% (eq) Acc | `results/track_b_wisig/exp_b2_01_matched_rx_results.json` |
+| **`EXP-B2-02`** | Cross-Receiver Spatial Generalization | 66,000 bursts (11 unseen RX) | 25.73% raw (74.21 pp drop) | `results/track_b_wisig/exp_b2_02_cross_rx_results.json` |
+| **`EXP-B2-03`** | Temporal Decay & Scaling | 24,000 bursts (4 dates) | 4-Fold CV: 84.42% (+/- 14.88%) | `results/track_b_wisig/exp_b2_03_temporal_results.json` |
+| **`EXP-B2-04`** | Synthetic IoT Community Graph | 50 devices, 5 gateways | 0 isolated nodes; 100% deterministic | `results/track_b_wisig/exp_b2_04_community_graph_results.json` |
+| **`EXP-B2-05`** | Community-Gated Adaptation Defense | 1,000 simulated rounds | 0% attack accept; distortion 2.72 | `results/track_b_wisig/exp_b2_05_community_gating_results.json` |
+| **`EXP-B3-01`** | Multi-Receiver Observation Fusion | 6,000 bursts x 5 receivers | **100.00% Soft Voting Acc** | `results/track_b_wisig/exp_b3_01_fusion_results.json` |
+| **`EXP-B3-02`** | Open-Set Transmitter Identification | 4,000 known + 2,000 unknown | **100.00% Unknown Rejection** | `results/track_b_wisig/exp_b3_02_open_set_results.json` |
+| **`EXP-B4-01`** | Integrated Community Defense Engine | 1,000 matched threat rounds | **0.00% Contamination Rate** | `results/track_b_wisig/exp_b4_01_integrated_defense_results.json` |
+| **`PHASE-5`** | Master Evaluation & Synthesis | Complete Collated Suite | **126k consensus rounds/sec** | `results/track_b_wisig/phase5_comprehensive_evaluation_results.json` |
 
 ---
 
@@ -189,21 +189,21 @@ To reproduce the entire experimental evidence base from scratch:
 cd "C:\Users\sujit\Documents\RF-Fingerprinting-Project-Intergration\RF-Fingerprinting-Project"
 
 # --- Phase 2 Reproduction ---
-python scripts/run_manysig_exp_b2_01.py
-python scripts/run_manysig_exp_b2_02.py
-python scripts/run_manysig_exp_b2_03.py
-python scripts/run_exp_b2_04_community_graph.py
-python scripts/run_exp_b2_05_community_gating.py
+python scripts/track_b_wisig/exp_b2_01_matched_receiver.py
+python scripts/track_b_wisig/exp_b2_02_cross_receiver.py
+python scripts/track_b_wisig/exp_b2_03_temporal_drift.py
+python scripts/track_b_wisig/exp_b2_04_community_graph.py
+python scripts/track_b_wisig/exp_b2_05_community_gating.py
 
 # --- Phase 3 Reproduction ---
-python scripts/run_manysig_exp_b3_01_fusion.py
-python scripts/run_manysig_exp_b3_02_open_set.py
+python scripts/track_b_wisig/exp_b3_01_multi_receiver_fusion.py
+python scripts/track_b_wisig/exp_b3_02_open_set.py
 
 # --- Phase 4 Reproduction ---
-python scripts/run_exp_b4_01_integrated_defense.py
+python scripts/track_b_wisig/exp_b4_01_integrated_defense.py
 
 # --- Phase 5 Master Evaluation & Collation ---
-python scripts/run_phase5_comprehensive_evaluation.py
+python scripts/track_b_wisig/phase5_final_evaluation.py
 ```
 
 ---
@@ -241,14 +241,14 @@ OK
 
 | Major Project Claim | Classification | Evidence Source |
 | :--- | :--- | :--- |
-| **1. Classical 16-feature RF achieves 99.93% on matched receiver.** | **A. Reproducible real ManySig result.** | `experiments/track_b/exp_b2_01_matched_rx_results.json` |
-| **2. Cross-receiver transfer collapses by 74.21 pp on raw bursts.** | **A. Reproducible real ManySig result.** | `experiments/track_b/exp_b2_02_cross_rx_results.json` |
-| **3. Equalization partially mitigates spatial drop (67.30% mean).** | **A. Reproducible real ManySig result.** | `experiments/track_b/exp_b2_02_cross_rx_results.json` |
-| **4. Distributed 5-receiver soft voting restores accuracy to 100.00%.** | **A. Reproducible real ManySig result.** | `experiments/track_b/exp_b3_01_fusion_results.json` |
-| **5. Transfer voting on equalized bursts rescues accuracy to 95.82%.** | **A. Reproducible real ManySig result.** | `experiments/track_b/exp_b3_01_fusion_results.json` |
-| **6. Multi-receiver soft voting sharpens unknown rejection to 97.45%–100%.**| **A. Reproducible real ManySig result.** | `experiments/track_b/exp_b3_02_open_set_results.json` |
-| **7. Decoupled 8-stage gating eliminates profile contamination (0.00%).** | **C. Grounded synthetic simulation.** | `experiments/track_b/exp_b4_01_integrated_defense_results.json` |
-| **8. Multi-witness consensus evaluates at 126k rounds/sec with 104 MB RAM.** | **A. Reproducible benchmark result.** | `experiments/track_b/phase5_comprehensive_evaluation_results.json` |
+| **1. Classical 16-feature RF achieves 99.93% on matched receiver.** | **A. Reproducible real ManySig result.** | `results/track_b_wisig/exp_b2_01_matched_rx_results.json` |
+| **2. Cross-receiver transfer collapses by 74.21 pp on raw bursts.** | **A. Reproducible real ManySig result.** | `results/track_b_wisig/exp_b2_02_cross_rx_results.json` |
+| **3. Equalization partially mitigates spatial drop (67.30% mean).** | **A. Reproducible real ManySig result.** | `results/track_b_wisig/exp_b2_02_cross_rx_results.json` |
+| **4. Distributed 5-receiver soft voting restores accuracy to 100.00%.** | **A. Reproducible real ManySig result.** | `results/track_b_wisig/exp_b3_01_fusion_results.json` |
+| **5. Transfer voting on equalized bursts rescues accuracy to 95.82%.** | **A. Reproducible real ManySig result.** | `results/track_b_wisig/exp_b3_01_fusion_results.json` |
+| **6. Multi-receiver soft voting sharpens unknown rejection to 97.45%–100%.**| **A. Reproducible real ManySig result.** | `results/track_b_wisig/exp_b3_02_open_set_results.json` |
+| **7. Decoupled 8-stage gating eliminates profile contamination (0.00%).** | **C. Grounded synthetic simulation.** | `results/track_b_wisig/exp_b4_01_integrated_defense_results.json` |
+| **8. Multi-witness consensus evaluates at 126k rounds/sec with 104 MB RAM.** | **A. Reproducible benchmark result.** | `results/track_b_wisig/phase5_comprehensive_evaluation_results.json` |
 | **9. Hardware LO aging causes weekly temporal drift.** | **D. Unmeasured physical hypothesis.** | Qualitative literature interpretation; not measured in baseband. |
 
 ---
@@ -264,12 +264,12 @@ OK
 
 ## 12. Authoritative Reports & Links
 
-- [Final Master Evaluation Report (Phases 3, 4, 5)](docs/04_research/track_b/FINAL_MASTER_EVALUATION_REPORT_PHASES_3_4_5.md)
-- [Phase 3 Forensic Audit Report](docs/04_research/track_b/PHASE_3_FORENSIC_AUDIT_REPORT.md)
-- [Phase 4 Forensic Audit Report](docs/04_research/track_b/PHASE_4_FORENSIC_AUDIT_REPORT.md)
-- [Master Execution Plan (Phases 3, 4, 5)](docs/04_research/track_b/MASTER_EXECUTION_PLAN_PHASES_3_4_5.md)
-- [WiSig Dataset Qualification Record](datasets/QUALIFICATION_WiSig.md)
-- [Decision Log (DECISIONS.md)](docs/06_continuity/DECISIONS.md)
-- [Future Execution Roadmap (F0–F9)](docs/06_continuity/future_execution/README.md)
-- [F0 Handoff — Start F1 Next](docs/06_continuity/future_execution/F0_HANDOFF.md)
-- [Multi-Chat Execution Template](docs/06_continuity/future_execution/CHAT_EXECUTION_TEMPLATE.md)
+- [Final Master Evaluation Report (Phases 3, 4, 5)](docs/track_b_wisig/FINAL_EVALUATION_REPORT.md)
+- [Phase 3 Forensic Audit Report](docs/track_b_wisig/PHASE_3_AUDIT.md)
+- [Phase 4 Forensic Audit Report](docs/track_b_wisig/PHASE_4_AUDIT.md)
+- [Master Execution Plan (Phases 3, 4, 5)](docs/track_b_wisig/EXECUTION_PLAN_PHASES_3_4_5.md)
+- [WiSig Dataset Qualification Record](docs/datasets/QUALIFICATION_WiSig.md)
+- [Decision Log (DECISIONS.md)](docs/status/DECISIONS.md)
+- [Future Execution Roadmap (F0–F9)](docs/status/ROADMAP_F0_F9.md)
+- [F0 Handoff — Start F1 Next](archive/ai_chat_handoffs/F0_HANDOFF.md)
+- [Multi-Chat Execution Template](archive/ai_chat_handoffs/CHAT_EXECUTION_TEMPLATE.md)
