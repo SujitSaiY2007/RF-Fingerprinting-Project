@@ -1,0 +1,31 @@
+{
+  "experiment_id": "EXP-ALPHA-01",
+  "title": "Profile-update step size (alpha) sweep: drift tracking vs attack contamination",
+  "research_question": "Which profile-update step size alpha keeps accuracy high as real ManySig captures drift over 22 days, while limiting how far a gate-passing attacker can drag a stored profile?",
+  "status": "PLANNED - not yet run on real data",
+  "dataset": {
+    "name": "WiSig ManySig extracted features (Track B)",
+    "features_dir": "datasets/features/manysig",
+    "tuning_receiver": "1-1",
+    "confirmation_receiver": "2-1",
+    "is_equalized": 1,
+    "enrollment_date": "2021_03_01",
+    "stream_dates": ["2021_03_08", "2021_03_15", "2021_03_23"]
+  },
+  "alphas": [0.0, 0.01, 0.02, 0.05, 0.1, 0.2],
+  "reference_rules": ["running_mean", "capped_running_mean_0.20"],
+  "contamination_rates": [0.0, 0.05, 0.1, 0.2],
+  "attacks": ["impostor_replay_real", "gradual_creep"],
+  "gate": {
+    "distance": "RMS of per-feature z-scores against the stored profile (same formula as src/authentication/auth_engine.py)",
+    "max_drift_threshold_std": 3.0,
+    "creep_fraction_of_threshold": 0.9
+  },
+  "split": {
+    "enrollment_fraction_of_day1": 0.5,
+    "stream_fraction_of_each_later_day": 0.5,
+    "scaler_fit": "enrollment samples only"
+  },
+  "seeds": [20260902, 20260903, 20260904],
+  "selection_rule": "On the tuning receiver only: among alphas whose victim-profile displacement toward the attacker stays below 1.0 std and whose hijack rate at 10% contamination is no more than 5 points above the frozen profile, pick the one with the best mean accuracy over days 2-4 at 0% contamination. Then report that alpha, unchanged, on the confirmation receiver."
+}
