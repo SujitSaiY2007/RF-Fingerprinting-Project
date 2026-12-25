@@ -30,7 +30,7 @@
     "samples_per_burst": 256,
     "features_per_burst": 16,
     "observation_matching_contract": "Co-session bursts matched by (tx_id, capture_date, burst_index). Note: Absolute hardware packet simultaneity cannot be verified from ManySig serialized slices due to absence of microsecond timestamps.",
-    "nominal_sample_rate_hz": 20000000.0
+    "nominal_sample_rate_hz": 25000000.0
   },
   "known_transmitters": [
     "14-10",

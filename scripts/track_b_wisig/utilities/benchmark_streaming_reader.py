@@ -8,8 +8,6 @@ archive on the local filesystem.
 from __future__ import annotations
 
 import argparse
-import ctypes
-from ctypes import wintypes
 import hashlib
 import json
 from pathlib import Path
@@ -19,6 +17,7 @@ import time
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from src.common.process_memory import get_process_memory
 from src.track_b_wisig.manysig_reader import (
     TOTAL_LEAVES,
     BURSTS_PER_LEAF,
@@ -26,43 +25,6 @@ from src.track_b_wisig.manysig_reader import (
     extract_single_leaf,
     stream_all_leaves,
 )
-
-
-class PROCESS_MEMORY_COUNTERS_EX(ctypes.Structure):
-    _fields_ = [
-        ("cb", wintypes.DWORD),
-        ("PageFaultCount", wintypes.DWORD),
-        ("PeakWorkingSetSize", ctypes.c_size_t),
-        ("WorkingSetSize", ctypes.c_size_t),
-        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
-        ("QuotaPagedPoolUsage", ctypes.c_size_t),
-        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
-        ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
-        ("PagefileUsage", ctypes.c_size_t),
-        ("PeakPagefileUsage", ctypes.c_size_t),
-        ("PrivateUsage", ctypes.c_size_t),
-    ]
-
-
-psapi = ctypes.WinDLL("psapi")
-kernel32 = ctypes.WinDLL("kernel32")
-GetProcessMemoryInfo = psapi.GetProcessMemoryInfo
-GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(PROCESS_MEMORY_COUNTERS_EX), wintypes.DWORD]
-GetProcessMemoryInfo.restype = wintypes.BOOL
-GetCurrentProcess = kernel32.GetCurrentProcess
-GetCurrentProcess.restype = wintypes.HANDLE
-
-
-def get_process_memory() -> dict[str, float]:
-    """Return process RSS and peak RSS in MiB."""
-    pmc = PROCESS_MEMORY_COUNTERS_EX()
-    pmc.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS_EX)
-    GetProcessMemoryInfo(GetCurrentProcess(), ctypes.byref(pmc), pmc.cb)
-    return {
-        "rss_mib": float(pmc.WorkingSetSize) / (1024.0 * 1024.0),
-        "peak_rss_mib": float(pmc.PeakWorkingSetSize) / (1024.0 * 1024.0),
-        "private_mib": float(pmc.PrivateUsage) / (1024.0 * 1024.0),
-    }
 
 
 def run_benchmark(zip_path: Path, output_path: Optional[Path] = None) -> dict:

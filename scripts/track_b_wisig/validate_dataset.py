@@ -516,7 +516,7 @@ def run_b1_validation() -> Dict[str, Any]:
         print(f"  - At F_s = {sr/1e6:.1f} MHz (scale: {scale_factor:.2f}x): Spectral Centroid Mean = {mean_sc_20*scale_factor:+.4e} Hz, Spectral Spread Mean = {mean_ss_20*scale_factor:+.4e} Hz")
 
     results["sample_rate_audit"] = {
-        "status": "REQUIRES VALIDATION (Engineering default)",
+        "status": "25 Msps, WiSig paper; checked against the preamble period",
         "nominal_sample_rate_hz": sr_nominal,
         "dependent_features": ["spectral_centroid_hz", "spectral_spread_hz"],
         "independent_features": [f for f in FEATURE_NAMES if f not in ["spectral_centroid_hz", "spectral_spread_hz"]],

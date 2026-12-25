@@ -13,6 +13,7 @@ Implements the decoupled 8-stage decision contract for Phase 4:
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from enum import Enum
 import hashlib
@@ -53,27 +54,53 @@ class PersistentDeviceProfile:
 
 
 class ReplayTracker:
-    """Stateful nonce/sequence tracking for replay defense.
-    
-    RF physical features alone cannot detect identical bit-level replays in static
-    channels without temporal or sequence protocol metadata. This tracker explicitly
-    models that protocol boundary.
-    """
-    def __init__(self, window_size: int = 100):
-        self.seen_signatures: set = set()
-        self.last_sequence_numbers: Dict[str, int] = {}
-        self.window_size = window_size
+    """Sequence-number and exact-copy tracking.
 
-    def check_and_update(self, device_id: str, sequence_no: int, feature_hash: str) -> bool:
-        """Returns True if observation is FRESH, False if REPLAY/STALE."""
+    `is_fresh` only looks; `commit` saves. The engine commits after an accepted
+    observation. Saving earlier would let one rejected packet with a very high
+    sequence number lock out the real device.
+
+    This catches repeated reports, not physical replay: a re-recorded signal has a
+    different feature hash.
+    """
+
+    def __init__(self, window_size: int = 100):
+        self.window_size = window_size
+        self.seen_signatures: OrderedDict[str, None] = OrderedDict()
+        self.last_sequence_numbers: Dict[str, int] = {}
+
+    def is_fresh(self, device_id: str, sequence_no: int, feature_hash: str) -> bool:
         if feature_hash in self.seen_signatures:
-            return False  # Replay of identical observation
-        last_seq = self.last_sequence_numbers.get(device_id, -1)
-        if sequence_no <= last_seq:
-            return False  # Stale sequence number
-        self.seen_signatures.add(feature_hash)
+            return False
+        return sequence_no > self.last_sequence_numbers.get(device_id, -1)
+
+    def commit(self, device_id: str, sequence_no: int, feature_hash: str) -> None:
+        self.seen_signatures[feature_hash] = None
+        while len(self.seen_signatures) > self.window_size:
+            self.seen_signatures.popitem(last=False)
         self.last_sequence_numbers[device_id] = sequence_no
-        return True
+
+
+GENESIS_HASH = "GENESIS_BLOCK_0000000000000000"
+
+
+def hash_log_entry(entry: Dict[str, Any]) -> str:
+    body = {k: v for k, v in entry.items() if k != "entry_hash"}
+    return hashlib.sha256(json.dumps(body, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def verify_audit_chain(log: List[Dict[str, Any]], expected_head: Optional[str] = None) -> bool:
+    """Check every entry's hash, position and link to the entry before it.
+
+    A chain cannot show by itself that its last entries were removed. Pass the
+    separately stored head hash as `expected_head` to detect that.
+    """
+    prev = GENESIS_HASH
+    for i, entry in enumerate(log):
+        if entry["entry_index"] != i or entry["prev_hash"] != prev or hash_log_entry(entry) != entry["entry_hash"]:
+            return False
+        prev = entry["entry_hash"]
+    return expected_head is None or prev == expected_head
 
 
 class IntegratedAuthEngine:
@@ -94,7 +121,7 @@ class IntegratedAuthEngine:
         self.min_witnesses_required = min_witnesses_required
         self.replay_tracker = ReplayTracker()
         self.audit_log: List[Dict[str, Any]] = []
-        self.prev_log_hash: str = "GENESIS_BLOCK_0000000000000000"
+        self.prev_log_hash: str = GENESIS_HASH
 
     def compute_feature_distance(self, profile: PersistentDeviceProfile, features: np.ndarray) -> float:
         """Normalized Mahalanobis-like distance along feature standard deviations."""
@@ -120,7 +147,7 @@ class IntegratedAuthEngine:
             )
 
         feature_hash = hashlib.sha256(candidate_features.tobytes()).hexdigest()
-        is_fresh = self.replay_tracker.check_and_update(profile.device_id, sequence_no, feature_hash)
+        is_fresh = self.replay_tracker.is_fresh(profile.device_id, sequence_no, feature_hash)
 
         # Stage 2 & 3: Multi-Receiver Fusion & Prediction
         if not witness_reports:
@@ -195,11 +222,12 @@ class IntegratedAuthEngine:
                     RejectionReason.UNKNOWN_TRANSMITTER.value, f"Low confidence ({mean_conf:.3f} < {self.open_set_confidence_threshold:.3f}) indicating unknown transmitter", dist
                 )
 
-            # Witness quorum check
-            if len(witness_reports) < self.min_witnesses_required:
+            # Witness quorum check: count distinct gateways, not reports
+            distinct_gateways = len(set(witness_ids))
+            if distinct_gateways < self.min_witnesses_required or distinct_gateways < len(witness_ids):
                 return self._record_decision(
                     profile, candidate_features, DecisionOutcome.QUARANTINE_HOLD,
-                    RejectionReason.INSUFFICIENT_WITNESSES.value, f"Quorum not reached ({len(witness_reports)} < {self.min_witnesses_required})", dist
+                    RejectionReason.INSUFFICIENT_WITNESSES.value, f"Quorum not reached or duplicate gateway reports ({distinct_gateways} distinct of {len(witness_ids)}, need {self.min_witnesses_required})", dist
                 )
 
             # Witness consensus check
@@ -217,6 +245,7 @@ class IntegratedAuthEngine:
                 )
 
             # All 8 gates passed -> Authorized Adaptation
+            self.replay_tracker.commit(profile.device_id, sequence_no, feature_hash)
             return self._record_decision(
                 profile, candidate_features, DecisionOutcome.AUTHORIZED_COMMIT,
                 "AUTHORIZED", "All 8 verification gates cleared: Fresh, Known, Consensus, and Within-Envelope", dist
@@ -253,7 +282,7 @@ class IntegratedAuthEngine:
             "update_count": profile.update_count,
             "prev_hash": self.prev_log_hash,
         }
-        entry_hash = hashlib.sha256(json.dumps(log_entry, sort_keys=True).encode("utf-8")).hexdigest()
+        entry_hash = hash_log_entry(log_entry)
         log_entry["entry_hash"] = entry_hash
         self.prev_log_hash = entry_hash
         self.audit_log.append(log_entry)

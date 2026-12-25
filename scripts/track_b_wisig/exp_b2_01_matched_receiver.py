@@ -184,7 +184,7 @@ def run_experiment(config_path: Path, out_path: Optional[Path] = None) -> Dict[s
             "environment": get_environment_info(),
             "config_file": str(config_path),
             "nominal_sample_rate_hz": DEFAULT_SAMPLE_RATE_HZ,
-            "sample_rate_status": "REQUIRES VALIDATION (Engineering default inherited from Track-A)",
+            "sample_rate_status": "25 Msps, WiSig paper; checked against the preamble period",
         },
         "dataset_provenance": cfg["dataset_provenance"],
         "model_configuration": rf_cfg,

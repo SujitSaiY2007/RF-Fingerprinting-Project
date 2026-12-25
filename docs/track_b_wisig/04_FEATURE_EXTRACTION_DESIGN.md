@@ -188,7 +188,7 @@ A controlled validation run was executed against real Leaf 0 using [`scripts/tra
 5. Implement vectorized batch extraction ([`src/track_b_wisig/rf_features.py`](/src/track_b_wisig/rf_features.py)) to minimize processing latency.
 
 ### REQUIRES VALIDATION (Engineering Assumptions)
-1. **Sample Rate Default ($20\text{ MHz}$):** `sample_rate_hz = 20_000_000.0` is an **engineering default** inherited from Track-A. It is **NOT** explicitly recorded in `ManySig.pkl` metadata (which stores only `tx_list`, `rx_list`, `capture_date_list`, `equalized_list`, `max_sig`, `data`). The code permits explicit injection of `sample_rate_hz` to support alternative capture rates (e.g. $25\text{ MS/s}$) once verified from external WiSig documentation.
+1. **Sample rate (corrected 25 December 2026):** ManySig was captured at 25 Msps (Hanna et al., 2022), which the preamble period confirms. The first extraction assumed 20 MHz, so its two spectral frequency features are 0.8 times the true value.
 
 ### SCIENTIFIC QUESTIONS (For Later Track-B Experiments)
 1. How do the 16 physical features shift when transmitter signals are observed across different receiver nodes (Rx 1..12)?

@@ -238,3 +238,10 @@ The repository was reorganised so a reviewer can understand it without prior con
 3. `experiments/` was renamed `results/`, and `ui/` was renamed `demo_website/` (the GitHub Pages workflow still also publishes it under `/ui/`, so old links keep working).
 4. AI-chat handoff notes, superseded documents, overlapping demo release notes and the unused ORACLE loader were moved to `archive/` rather than deleted.
 5. Result JSON files were not edited; their embedded paths are historical provenance. `docs/FILE_MOVES.md` maps every old path to its new one.
+
+## DEC-037 — Audit corrections (2026-12-25)
+1. ManySig features use 25 Msps. Older result files are kept unchanged and marked as 20 MHz.
+2. Scripted simulations (EXP-B2-04, B2-05, B4-01) are software tests and are never quoted as security results.
+3. Results that pair receivers by row number are not quoted as several receivers observing one packet.
+4. The replay state changes only after acceptance, votes count distinct gateways, and the audit check verifies the chain.
+Details: `docs/REPOSITORY_AUDIT.md`.

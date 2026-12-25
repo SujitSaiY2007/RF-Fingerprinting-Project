@@ -8,8 +8,6 @@ cryptographic manifests, and performs complete post-extraction verification.
 from __future__ import annotations
 
 import argparse
-import ctypes
-from ctypes import wintypes
 import hashlib
 import json
 from pathlib import Path
@@ -20,12 +18,13 @@ import numpy as np
 import pyarrow.parquet as pq
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from src.common.process_memory import get_process_memory
 from src.track_b_wisig.feature_extraction import (
     ExtractorConfig,
     ManySigFeatureExtractor,
     compute_file_sha256,
 )
-from src.track_b_wisig.rf_features import FEATURE_NAMES
+from src.track_b_wisig.rf_features import DEFAULT_SAMPLE_RATE_HZ, FEATURE_NAMES
 from src.track_b_wisig.manysig_reader import (
     BURSTS_PER_LEAF,
     NUM_DATES,
@@ -36,47 +35,10 @@ from src.track_b_wisig.manysig_reader import (
 )
 
 
-class PROCESS_MEMORY_COUNTERS_EX(ctypes.Structure):
-    _fields_ = [
-        ("cb", wintypes.DWORD),
-        ("PageFaultCount", wintypes.DWORD),
-        ("PeakWorkingSetSize", ctypes.c_size_t),
-        ("WorkingSetSize", ctypes.c_size_t),
-        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
-        ("QuotaPagedPoolUsage", ctypes.c_size_t),
-        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
-        ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
-        ("PagefileUsage", ctypes.c_size_t),
-        ("PeakPagefileUsage", ctypes.c_size_t),
-        ("PrivateUsage", ctypes.c_size_t),
-    ]
-
-
-psapi = ctypes.WinDLL("psapi")
-kernel32 = ctypes.WinDLL("kernel32")
-GetProcessMemoryInfo = psapi.GetProcessMemoryInfo
-GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(PROCESS_MEMORY_COUNTERS_EX), wintypes.DWORD]
-GetProcessMemoryInfo.restype = wintypes.BOOL
-GetCurrentProcess = kernel32.GetCurrentProcess
-GetCurrentProcess.restype = wintypes.HANDLE
-
-
-def get_process_memory() -> dict[str, float]:
-    """Return process RSS and peak RSS in MiB."""
-    pmc = PROCESS_MEMORY_COUNTERS_EX()
-    pmc.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS_EX)
-    GetProcessMemoryInfo(GetCurrentProcess(), ctypes.byref(pmc), pmc.cb)
-    return {
-        "rss_mib": float(pmc.WorkingSetSize) / (1024.0 * 1024.0),
-        "peak_rss_mib": float(pmc.PeakWorkingSetSize) / (1024.0 * 1024.0),
-        "private_mib": float(pmc.PrivateUsage) / (1024.0 * 1024.0),
-    }
-
-
 def run_full_extraction(
     archive_path: Path,
     output_dir: Path,
-    sample_rate_hz: float = 20_000_000.0,
+    sample_rate_hz: float = DEFAULT_SAMPLE_RATE_HZ,
 ) -> dict:
     if not archive_path.exists():
         raise FileNotFoundError(f"ManySig archive not found: {archive_path}")
@@ -91,7 +53,7 @@ def run_full_extraction(
     print(f"  Target Leaves:     {TOTAL_LEAVES} ({NUM_TRANSMITTERS} TX x {NUM_RECEIVERS} RX x {NUM_DATES} Dates x {NUM_EQUALIZATIONS} Eq)")
     print(f"  Expected Bursts:   {TOTAL_LEAVES * BURSTS_PER_LEAF:,} feature records")
     print(f"  Output Directory:  {output_dir}")
-    print(f"  Sample Rate:       {sample_rate_hz:,} Hz (REQUIRES VALIDATION)")
+    print(f"  Sample Rate:       {sample_rate_hz:,} Hz")
 
     config = ExtractorConfig(
         archive_path=archive_path,
@@ -217,7 +179,7 @@ def run_full_extraction(
         "date_list": sorted(list(dates_seen)),
         "equalized_list": sorted(list(eq_seen)),
         "sample_rate_hz": sample_rate_hz,
-        "sample_rate_status": "REQUIRES VALIDATION (Engineering default)",
+        "sample_rate_status": "25 Msps, WiSig paper; checked against the preamble period",
         "features": list(FEATURE_NAMES),
         "total_parquet_bytes": total_parquet_bytes,
         "partition_count": len(partition_checks),
@@ -253,8 +215,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--sample-rate",
         type=float,
-        default=20_000_000.0,
-        help="Nominal baseband sample rate in Hz (default: 20 MHz)",
+        default=DEFAULT_SAMPLE_RATE_HZ,
+        help="Nominal baseband sample rate in Hz (default: 25 MHz)",
     )
     args = parser.parse_args()
     run_full_extraction(args.archive, args.out_dir, args.sample_rate)

@@ -51,6 +51,10 @@ The work was done in two stages. Both are kept because the paper needs both.
 All numbers below come from the JSON files in `results/`. Track A numbers come
 from `docs/status/PROJECT_STATE.md`.
 
+**How to read them.** "Real signals" are measured on recordings. "Scripted simulation"
+only shows that the software follows its rules, because the inputs were written by hand.
+It is not evidence of security.
+
 **Track B (WiSig ManySig, 16 hand-crafted RF features + Random Forest):**
 
 | Experiment | What it tests | Result |
@@ -58,11 +62,11 @@ from `docs/status/PROJECT_STATE.md`.
 | EXP-B2-01 | Train and test on the same receiver (days 1-3 to day 4) | 99.93% accuracy (raw), 99.32% (equalised) |
 | EXP-B2-02 | Train on one receiver, test on 11 unseen receivers | Accuracy falls to 25.73% (raw), 67.30% (equalised) |
 | EXP-B2-03 | Leave-one-day-out over 4 capture days | 84.42% ± 14.88% (raw), 85.77% ± 8.70% (equalised) |
-| EXP-B2-04 | Simulated IoT network (50 devices, 5 gateways) | Graph checks pass; consensus is deterministic |
-| EXP-B2-05 | Community-gated profile updates under simulated attacks | 0% attack acceptance in the simulated threat model |
-| EXP-B3-01 | Combine 5 receivers by soft voting | 100.00% accuracy; cross-receiver transfer on equalised data rises from 67.30% to 95.82% |
+| EXP-B2-04 | **Scripted simulation:** IoT network (50 devices, 5 gateways) | Graph checks pass; consensus is deterministic |
+| EXP-B2-05 | **Scripted simulation:** profile updates under simulated attacks | The code blocks every scripted attack. The simple threshold rule blocks the same ones, so this shows no gain from the community step |
+| EXP-B3-01 | Combine 5 receivers by soft voting (packets paired by row number, not synchronised) | 100.00% accuracy; cross-receiver transfer on equalised data rises from 67.30% to 95.82% |
 | EXP-B3-02 | Reject unknown transmitters (4 known, 2 unknown) | Single receiver rejects about 47% of unknowns; 5-receiver voting rejects 97.45% to 100%, **but** it also wrongly rejects 11.65% to 20.87% of known devices (open-set macro-F1 0.83 to 0.91) |
-| EXP-B4-01 | Full 8-stage pipeline under poisoning, spoofing, replay and unknown devices (simulated) | 100% legitimate acceptance, 0% attack acceptance, 0% profile contamination, audit hash chain verified |
+| EXP-B4-01 | **Scripted simulation:** the full 8-stage pipeline | The software makes the intended decision in all 1,000 scripted rounds. Gateway confidences were typed in, so the 0% attack acceptance is built in |
 | Phase 5 | Collects all results and measures speed | About 147,000 consensus rounds/s and 27,000 authentications/s on the team's Windows PC |
 
 **Track A (SMoRFFI):** Random Forest on 16 features reaches 87.39% accuracy on
@@ -72,9 +76,11 @@ from 100% to 1% and improved post-adaptation profile accuracy from 28.66% to
 of the time; this remains an open problem.
 
 **Honest limits.** EXP-B2-04, B2-05 and B4-01 use simulated network and attack
-scenarios built on real features, not over-the-air attacks. The 20 MHz sample
-rate for ManySig is an assumed default, not a value stored in the dataset. See
-`docs/status/PROJECT_STATE.md` for the full list.
+scenarios, not over-the-air attacks. Received power alone identifies 63.0% of packets on
+the same receiver, so part of the accuracy comes from device position. ManySig was
+captured at 25 Msps; results stored before 25 December 2026 used 20 MHz. See
+[`docs/REPOSITORY_AUDIT.md`](docs/REPOSITORY_AUDIT.md) and
+[`docs/datasets/DATA_LIMITATIONS.md`](docs/datasets/DATA_LIMITATIONS.md).
 
 ## 4. Repository layout
 
@@ -87,6 +93,7 @@ RF-Fingerprinting-Project/
 ├── src/                       <- reusable library code
 │   ├── track_a_smorffi/       <- Track A: SMoRFFI loading, features, CNN, profiles
 │   ├── track_b_wisig/         <- Track B: ManySig reader, 16 RF features, feature extraction
+│   ├── common/                <- helpers used by both tracks
 │   └── authentication/        <- security layer: community graph, gating, 8-stage auth engine
 │
 ├── scripts/                   <- one script per experiment (run these)
@@ -156,8 +163,7 @@ files are missing. Tests that need `torch` are skipped when it is not installed.
 ### Re-run Track B experiments
 
 1. Get the data and extract features. See [`datasets/README.md`](datasets/README.md).
-   Feature extraction (`scripts/track_b_wisig/extract_features.py`) currently
-   only runs on Windows because it measures memory with a Windows API.
+   Feature extraction runs on Windows, Linux and macOS.
 2. Run the experiments in order from the repository root:
 
 ```bash
@@ -188,6 +194,7 @@ the options.
 | If you want... | Read |
 | :-- | :-- |
 | A map of all documents | [`docs/README.md`](docs/README.md) |
+| What was checked and repaired | [`docs/REPOSITORY_AUDIT.md`](docs/REPOSITORY_AUDIT.md) |
 | The current status of every stage | [`docs/status/PROJECT_STATE.md`](docs/status/PROJECT_STATE.md) |
 | Why each design decision was made | [`docs/status/DECISIONS.md`](docs/status/DECISIONS.md) |
 | The full Track B evaluation report | [`docs/track_b_wisig/FINAL_EVALUATION_REPORT.md`](docs/track_b_wisig/FINAL_EVALUATION_REPORT.md) |
