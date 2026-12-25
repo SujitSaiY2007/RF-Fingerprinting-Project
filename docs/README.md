@@ -11,6 +11,7 @@ detailed record you need.
 | [`datasets/`](datasets/) | Why each dataset was accepted or rejected, ingestion specs, dataset requirements | [`DATASET_SELECTION_AND_GAPS.md`](datasets/DATASET_SELECTION_AND_GAPS.md) |
 | [`track_a_smorffi/`](track_a_smorffi/) | Stage-by-stage records D2 to D10 for Track A (SMoRFFI) and the Version B design | [`TRACK_A_REFERENCE_REPORT.md`](track_a_smorffi/TRACK_A_REFERENCE_REPORT.md) |
 | [`track_b_wisig/`](track_b_wisig/) | Track B (WiSig ManySig): data reading, feature extraction, validation (files `01_` to `06_` in order), then the experiment plan, audits and final report | [`FINAL_EVALUATION_REPORT.md`](track_b_wisig/FINAL_EVALUATION_REPORT.md) |
+| [`report_experiments/`](report_experiments/) | Feature, classification and receiver experiments of the project report, on the official ManySig file with all 12 receivers | [`README.md`](report_experiments/README.md) |
 | [`demo_website/`](demo_website/) | Scope, spec and release notes for the web demo in `/demo_website` | [`DEMONSTRATOR_SPEC.md`](demo_website/DEMONSTRATOR_SPEC.md) |
 
 [`REPOSITORY_AUDIT.md`](REPOSITORY_AUDIT.md) lists the faults found and repaired in

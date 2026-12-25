@@ -67,6 +67,7 @@ It is not evidence of security.
 | EXP-B3-01 | Combine 5 receivers by soft voting (packets paired by row number, not synchronised) | 100.00% accuracy; cross-receiver transfer on equalised data rises from 67.30% to 95.82% |
 | EXP-B3-02 | Reject unknown transmitters (4 known, 2 unknown) | Single receiver rejects about 47% of unknowns; 5-receiver voting rejects 97.45% to 100%, **but** it also wrongly rejects 11.65% to 20.87% of known devices (open-set macro-F1 0.83 to 0.91) |
 | EXP-B4-01 | **Scripted simulation:** the full 8-stage pipeline | The software makes the intended decision in all 1,000 scripted rounds. Gateway confidences were typed in, so the 0% attack acceptance is built in |
+| Report experiments (Dec 2026) | Features, calibration, unknown devices and all 12 receivers, on the official file | See [`docs/report_experiments/`](docs/report_experiments/README.md) |
 | Phase 5 | Collects all results and measures speed | About 147,000 consensus rounds/s and 27,000 authentications/s on the team's Windows PC |
 
 **Track A (SMoRFFI):** Random Forest on 16 features reaches 87.39% accuracy on
@@ -98,6 +99,7 @@ RF-Fingerprinting-Project/
 │
 ├── scripts/                   <- one script per experiment (run these)
 │   ├── track_a_smorffi/       <- d4_... to d10_... stage scripts
+│   ├── report_experiments/    <- experiments of the project report, all 12 receivers
 │   └── track_b_wisig/         <- extract_features, validate_dataset, exp_b2_01 ... exp_b4_01, phase5
 │       └── utilities/         <- helper scripts (benchmarks, table formatting, checks)
 │
@@ -106,6 +108,7 @@ RF-Fingerprinting-Project/
 │   └── track_b_wisig/
 │
 ├── results/                   <- JSON/CSV/MD outputs produced by the scripts
+│   ├── report_experiments/
 │   ├── track_a_smorffi/
 │   └── track_b_wisig/
 │
