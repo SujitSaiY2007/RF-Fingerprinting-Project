@@ -12,8 +12,8 @@
       "2021_03_15",
       "2021_03_23"
     ],
-    "nominal_sample_rate_hz": 20000000.0,
-    "sample_rate_status": "REQUIRES VALIDATION (Engineering default inherited from Track-A)"
+    "nominal_sample_rate_hz": 25000000.0,
+    "sample_rate_status": "25 Msps, WiSig paper; checked against the preamble period"
   },
   "known_transmitters": [
     "14-10",

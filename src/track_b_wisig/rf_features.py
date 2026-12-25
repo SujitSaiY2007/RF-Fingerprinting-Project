@@ -35,8 +35,11 @@ FEATURE_NAMES: Tuple[str, ...] = (
     "spectral_entropy_bits",
 )
 
-# Engineering default inherited from Track-A; NOT verified from ManySig metadata (REQUIRES VALIDATION)
-DEFAULT_SAMPLE_RATE_HZ: float = 20_000_000.0
+# The WiSig paper (Hanna et al., 2022) captured at 25 Msps. The recordings confirm it:
+# the 0.8 us Wi-Fi short preamble repeats every 20 samples, not every 16.
+# Results stored before 25 Dec 2026 used 20 MHz, which scales the two spectral
+# frequency features by 0.8. Tree-based classifiers are not affected by that scaling.
+DEFAULT_SAMPLE_RATE_HZ: float = 25_000_000.0
 
 
 def extract_burst_features_scalar(

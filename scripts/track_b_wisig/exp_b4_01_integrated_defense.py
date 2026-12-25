@@ -1,4 +1,9 @@
-"""EXP-B4-01: Integrated Community-Aware Authorization and Continual Adaptation Defense Runner.
+"""EXP-B4-01: Scripted simulation of the authorization engine.
+
+NOT A SECURITY RESULT. The gateway confidences below are typed in by hand (0.85-0.99
+for genuine rounds, 0.35-0.58 for unknown devices, against a 0.65 pass mark), so the
+"0 of 500 attacks accepted" outcome is built into the script. It is kept as a
+software test of the decision logic only.
 
 Simulates 1,000 adaptation rounds across legitimate drift, stealthy poisoning, target spoofing,
 stale replay, and unknown transmitters under matched threat models and denominators.
@@ -7,7 +12,6 @@ stale replay, and unknown transmitters under matched threat models and denominat
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import platform
@@ -24,7 +28,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.authentication.community_graph import WitnessReport
-from src.authentication.auth_engine import DecisionOutcome, IntegratedAuthEngine, PersistentDeviceProfile
+from src.authentication.auth_engine import DecisionOutcome, IntegratedAuthEngine, PersistentDeviceProfile, verify_audit_chain
 from src.track_b_wisig.rf_features import FEATURE_NAMES
 
 PRIMARY_DEVICE_ID = "DEV_AUTH_01"
@@ -267,12 +271,7 @@ def evaluate_architecture(
     final_prototype = profile.feature_prototype
     prototype_displacement_norm = float(np.linalg.norm(final_prototype - base_prototype))
 
-    audit_chain_valid = True
-    for idx, entry in enumerate(engine.audit_log):
-        computed_hash = hashlib.sha256(json.dumps({k: v for k, v in entry.items() if k != "entry_hash"}, sort_keys=True).encode("utf-8")).hexdigest()
-        if computed_hash != entry["entry_hash"]:
-            audit_chain_valid = False
-            break
+    audit_chain_valid = verify_audit_chain(engine.audit_log, engine.prev_log_hash)
 
     return {
         "gating_mode": gating_mode,

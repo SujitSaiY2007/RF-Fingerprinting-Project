@@ -1,0 +1,44 @@
+{
+  "source": "https://huggingface.co/datasets/bobo-Josef/ManySig_ZF/resolve/main/ManySig_zf.zip",
+  "sha256": "bbf98dd1b2c5dcf18db8050a0d25adac6aceb7fdb1fea217ed2a311f7223c0b4",
+  "transmitters": [
+    "14-10",
+    "14-7",
+    "20-15",
+    "20-19",
+    "6-15",
+    "8-20"
+  ],
+  "receivers_with_raw_signals": [
+    "1-1",
+    "2-1",
+    "7-7",
+    "8-8"
+  ],
+  "capture_days": [
+    "2021_03_01",
+    "2021_03_08",
+    "2021_03_15",
+    "2021_03_23"
+  ],
+  "raw_packets": 96000,
+  "duplicate_packets": 0,
+  "packets_with_non_finite_samples": 0,
+  "preamble_autocorrelation": {
+    "lag_20_samples_expected_at_25_msps": 0.9578883647918701,
+    "lag_16_samples_expected_at_20_msps": 0.2085304707288742
+  },
+  "received_power_only_same_receiver_accuracy": {
+    "train": "days 1-3",
+    "test": "day 4",
+    "chance": 0.16666666666666666,
+    "seed": 20260902,
+    "per_receiver": {
+      "1-1": 0.6566666666666666,
+      "2-1": 0.6893333333333334,
+      "7-7": 0.5423333333333333,
+      "8-8": 0.6303333333333333
+    },
+    "mean": 0.6296666666666667
+  }
+}

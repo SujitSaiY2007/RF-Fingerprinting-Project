@@ -13,6 +13,9 @@ detailed record you need.
 | [`track_b_wisig/`](track_b_wisig/) | Track B (WiSig ManySig): data reading, feature extraction, validation (files `01_` to `06_` in order), then the experiment plan, audits and final report | [`FINAL_EVALUATION_REPORT.md`](track_b_wisig/FINAL_EVALUATION_REPORT.md) |
 | [`demo_website/`](demo_website/) | Scope, spec and release notes for the web demo in `/demo_website` | [`DEMONSTRATOR_SPEC.md`](demo_website/DEMONSTRATOR_SPEC.md) |
 
+[`REPOSITORY_AUDIT.md`](REPOSITORY_AUDIT.md) lists the faults found and repaired in
+December 2026 and says what each result can support.
+
 [`FILE_MOVES.md`](FILE_MOVES.md) lists where every file moved during the
 December 2026 restructure.
 

@@ -103,13 +103,13 @@ def collate_all_experiments(exp_dir: Path) -> Dict[str, Any]:
             with open(fpath, "r", encoding="utf-8") as f:
                 data = json.load(f)
             collated[exp_id] = {
-                "file_path": str(fpath.relative_to(REPO_ROOT)),
-                "status": "VALIDATED_AND_VERIFIED",
+                "file_path": fpath.relative_to(REPO_ROOT).as_posix(),
+                "status": "RESULT_FILE_READ",
                 "summary": extract_summary(exp_id, data),
             }
         else:
             collated[exp_id] = {
-                "file_path": str(fpath.relative_to(REPO_ROOT)),
+                "file_path": fpath.relative_to(REPO_ROOT).as_posix(),
                 "status": "MISSING",
                 "summary": None,
             }
@@ -117,64 +117,77 @@ def collate_all_experiments(exp_dir: Path) -> Dict[str, Any]:
 
 
 def extract_summary(exp_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
-    try:
-        if exp_id == "EXP-B2-01":
-            return {
-                "matched_rx": "1-1",
-                "accuracy_raw": data["evaluations"]["raw_equalized_0"]["primary_temporal_holdout"]["accuracy"],
-                "accuracy_equalized": data["evaluations"]["equalized_1"]["primary_temporal_holdout"]["accuracy"],
-            }
-        elif exp_id == "EXP-B2-02":
-            return {
-                "mean_unseen_acc_raw": data["evaluations"]["raw_equalized_0"]["headline_metrics"]["mean_accuracy_unseen_rx"],
-                "spatial_drop_raw_percentage_points": data["evaluations"]["raw_equalized_0"]["headline_metrics"]["accuracy_drop_from_matched_percentage_points"],
-                "mean_unseen_acc_equalized": data["evaluations"]["equalized_1"]["headline_metrics"]["mean_accuracy_unseen_rx"],
-                "spatial_drop_equalized_percentage_points": data["evaluations"]["equalized_1"]["headline_metrics"]["accuracy_drop_from_matched_percentage_points"],
-            }
-        elif exp_id == "EXP-B2-03":
-            return {
-                "temporal_decay_raw_1day_to_day4": data["evaluations"]["raw_equalized_0"]["single_day_train_temporal_decay"]["accuracy"],
-                "lodo_cv_mean_acc_raw": data["evaluations"]["raw_equalized_0"]["leave_one_date_out_cv"]["mean_accuracy"],
-                "lodo_cv_std_acc_raw": data["evaluations"]["raw_equalized_0"]["leave_one_date_out_cv"]["std_accuracy"],
-                "lodo_cv_mean_acc_equalized": data["evaluations"]["equalized_1"]["leave_one_date_out_cv"]["mean_accuracy"],
-                "lodo_cv_std_acc_equalized": data["evaluations"]["equalized_1"]["leave_one_date_out_cv"]["std_accuracy"],
-            }
-        elif exp_id == "EXP-B2-04":
-            return {
-                "nodes": data["topology_invariants"]["total_devices"] + data["topology_invariants"]["total_gateways"],
-                "gateways": data["topology_invariants"]["total_gateways"],
-                "isolated_nodes": data["topology_invariants"]["isolated_devices_count"],
-                "bitwise_determinism_verified": data["consensus_simulation"]["bitwise_determinism_verified"],
-            }
-        elif exp_id == "EXP-B2-05":
-            return {
-                "naive_attack_acceptance": data["evaluations"]["no_community_naive"]["attack_metrics"]["attack_acceptance_rate"],
-                "proposed_attack_acceptance": data["evaluations"]["community_gated"]["attack_metrics"]["attack_acceptance_rate"],
-                "proposed_contamination_rate": data["evaluations"]["community_gated"]["adaptation_metrics"]["contamination_rate"],
-            }
-        elif exp_id == "EXP-B3-01":
-            return {
-                "raw_cluster_soft_voting_acc": data["evaluations"]["equalized_0"]["distributed_decision_soft_voting"]["accuracy"],
-                "raw_feature_concatenation_acc": data["evaluations"]["equalized_0"]["centralized_feature_concatenation"]["accuracy"],
-                "equalized_cluster_soft_voting_acc": data["evaluations"]["equalized_1"]["distributed_decision_soft_voting"]["accuracy"],
-                "equalized_transfer_ensemble_gain_pp": data["evaluations"]["equalized_1"]["cross_receiver_transfer_voting"]["spatial_rescue_gain_percentage_points"],
-            }
-        elif exp_id == "EXP-B3-02":
-            return {
-                "single_rx_raw_unknown_rejection": data["evaluations"]["equalized_0"]["single_rx_1_1_open_set"]["calibrated_95pct_val"]["unknown_rejection_rate"],
-                "cluster_soft_voting_equalized_unknown_rejection": data["evaluations"]["equalized_1"]["multi_rx_cluster_open_set"]["calibrated_95pct_val"]["unknown_rejection_rate"],
-                "cluster_soft_voting_equalized_macro_f1": data["evaluations"]["equalized_1"]["multi_rx_cluster_open_set"]["calibrated_99pct_val"]["open_set_macro_f1"],
-            }
-        elif exp_id == "EXP-B4-01":
-            return {
-                "legitimate_acceptance_rate": data["evaluations"]["community_gated_integrated"]["legitimate_metrics"]["acceptance_rate"],
-                "attack_block_rate": data["evaluations"]["community_gated_integrated"]["attack_metrics"]["overall_attack_block_rate"],
-                "contamination_rate": data["evaluations"]["community_gated_integrated"]["continual_adaptation_metrics"]["contamination_rate"],
-                "audit_hash_chain_verified": data["evaluations"]["community_gated_integrated"]["security_audit_logging"]["cryptographic_hash_chain_verified"],
-            }
-    except Exception as e:
-        return {"error": str(e)}
-    return {}
+    """Pick the headline numbers. A missing key stops the run instead of being hidden."""
+    if exp_id == "EXP-B4-01":
+        ours = data["evaluations"]["community_gated_integrated"]
+        return {
+            "evidence_type": "scripted_simulation",
+            "legitimate_acceptance_rate": ours["legitimate_metrics"]["acceptance_rate"],
+            "attack_block_rate": ours["attack_metrics"]["overall_attack_block_rate"],
+            "contamination_rate": ours["continual_adaptation_metrics"]["contamination_rate"],
+            "audit_hash_chain_verified": ours["security_audit_logging"]["cryptographic_hash_chain_verified"],
+        }
+    if exp_id == "EXP-B2-04":
+        topology = data["topology_invariants"]
+        return {
+            "evidence_type": "scripted_simulation",
+            "devices": topology["num_devices"],
+            "gateways": topology["num_gateways"],
+            "isolated_devices": topology["isolated_devices_count"],
+            "determinism_rate": data["consensus_simulation"]["determinism_rate"],
+        }
+    if exp_id == "EXP-B2-05":
+        out: Dict[str, Any] = {"evidence_type": "scripted_simulation"}
+        for mode in ("no_community_naive", "threshold_only", "community_gated"):
+            stats = data["evaluations"][mode]["stats"]
+            attacks = [stats[k] for k in ("poisoning", "spoofing", "replay")]
+            out[f"{mode}_attack_acceptance"] = sum(x["accepted"] for x in attacks) / sum(x["total"] for x in attacks)
+        return out
+
+    raw = data["evaluations"].get("raw_equalized_0") or data["evaluations"]["equalized_0"]
+    eq = data["evaluations"]["equalized_1"]
+    if exp_id == "EXP-B2-01":
+        key = "primary_date_holdout_days123_to_day4"
+        return {
+            "evidence_type": "real_signals",
+            "matched_rx": data["dataset_provenance"]["selected_receiver"],
+            "accuracy_raw": raw[key]["overall_accuracy"],
+            "accuracy_equalized": eq[key]["overall_accuracy"],
+        }
+    if exp_id == "EXP-B2-02":
+        return {
+            "evidence_type": "real_signals",
+            "mean_unseen_acc_raw": raw["mean_unseen_accuracy"],
+            "mean_unseen_acc_equalized": eq["mean_unseen_accuracy"],
+            "drop_raw_percentage_points": 100 * raw["spatial_degradation_drop"],
+            "drop_equalized_percentage_points": 100 * eq["spatial_degradation_drop"],
+        }
+    if exp_id == "EXP-B2-03":
+        return {
+            "evidence_type": "real_signals",
+            "day1_to_day4_acc_raw": raw["temporal_decay_single_day"]["2021_03_23"]["accuracy"],
+            "lodo_cv_mean_acc_raw": raw["leave_one_date_out_cv"]["mean_accuracy"],
+            "lodo_cv_std_acc_raw": raw["leave_one_date_out_cv"]["std_accuracy"],
+            "lodo_cv_mean_acc_equalized": eq["leave_one_date_out_cv"]["mean_accuracy"],
+            "lodo_cv_std_acc_equalized": eq["leave_one_date_out_cv"]["std_accuracy"],
+        }
+    if exp_id == "EXP-B3-01":
+        return {
+            "evidence_type": "real_signals_unsynchronised_rows",
+            "raw_cluster_soft_voting_acc": raw["distributed_decision_soft_voting"]["accuracy"],
+            "raw_feature_concatenation_acc": raw["centralized_feature_concatenation"]["accuracy"],
+            "equalized_cluster_soft_voting_acc": eq["distributed_decision_soft_voting"]["accuracy"],
+            "equalized_transfer_ensemble_gain_pp": eq["cross_receiver_transfer_voting"]["spatial_rescue_gain_percentage_points"],
+        }
+    if exp_id == "EXP-B3-02":
+        multi = eq["multi_rx_cluster_open_set"]
+        return {
+            "evidence_type": "real_signals_unsynchronised_rows",
+            "single_rx_raw_unknown_rejection": raw["single_rx_1_1_open_set"]["calibrated_95pct_val"]["unknown_rejection_rate"],
+            "cluster_equalized_unknown_rejection_95": multi["calibrated_95pct_val"]["unknown_rejection_rate"],
+            "cluster_equalized_macro_f1_99": multi["calibrated_99pct_val"]["open_set_macro_f1"],
+        }
+    raise KeyError(f"no summary defined for {exp_id}")
 
 
 def main() -> None:
@@ -197,7 +210,7 @@ def main() -> None:
         },
         "collated_experiments": collated,
         "performance_and_resource_benchmarks": benchmarks,
-        "overall_synthesis_verdict": "PHASE_2_3_4_COMPLETE_AND_VERIFIED",
+        "overall_synthesis_verdict": "SUMMARY_ONLY_SEE_EVIDENCE_TYPE",
     }
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

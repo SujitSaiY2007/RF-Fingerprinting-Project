@@ -111,7 +111,7 @@ These values are frozen Track-A evidence, not projections. Controlled/derived at
 - General poisoning resistance: only selected tested attack classes improved.
 - Gain-drift handling: improved control but not perfect acceptance.
 - Profile evolution: demonstrated in the tested Track-A setting, not general real-world validation.
-- ManySig sample-rate metadata: **20 MHz is an engineering default and requires validation; it is not a verified source-dataset fact.**
+- ManySig sample rate: **25 Msps**, from the WiSig paper and confirmed by the preamble period (see `docs/datasets/DATASET_AUDIT.md`). Results stored before 25 December 2026 used 20 MHz.
 
 ### Not achieved / not demonstrated
 - Prevention of target-like unknown contamination: **100% remains accepted in the tested scenario**.

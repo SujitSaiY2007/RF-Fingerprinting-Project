@@ -1,3 +1,9 @@
+> **Correction, 25 December 2026.** This report overstates some results. EXP-B2-04, B2-05
+> and B4-01 are scripted simulations: the gateway confidences were typed in, so their 0%
+> and 100% figures check the software and are not evidence of security. EXP-B3-01 and B3-02
+> pair packets by row number, which is not synchronised between receivers. Read
+> [the repository audit](../REPOSITORY_AUDIT.md) before quoting any number from here.
+
 # Comprehensive Master Research & Evaluation Report: Phases 3, 4, and 5
 ## Community Aware Secure Continual RF Fingerprinting for IoT Device Authentication
 
@@ -233,4 +239,4 @@ python -m unittest discover tests "test_phase5*.py"
 - **Untracked Deliverables:** Exactly 38 files present:
   - 22 Phase 2 files (preserved intact).
   - 16 new Phase 3, Phase 4, and Phase 5 files (8 configs/results, 4 scripts, 1 source engine, 3 unit tests).
-- **Scientific Readiness:** The research program across Phases 2, 3, 4, and 5 is **100% complete, fully audited, reproducible, and ready for peer-reviewed journal submission**.
+- **Scientific Readiness:** The research program across Phases 2, 3, 4, and 5 was complete at software level in October 2026. It is **not** ready for journal submission as written; see the correction at the top.
