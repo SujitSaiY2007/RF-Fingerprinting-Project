@@ -1,0 +1,14 @@
+{
+ "file": "ManySig.pkl (official WiSig release)",
+ "sha256": "2b0a7a7488dd3650bcae7b1d80efbcffd1598aaa671ae6b0a0df2a24dc0f694f",
+ "keys": [
+  "capture_date_list",
+  "data",
+  "equalized_list",
+  "max_sig",
+  "rx_list",
+  "tx_list"
+ ],
+ "identical_to_public_copy": false,
+ "note": "Missing values are checked in results/report_experiments/wp1_wp3.json, experiment F3."
+}

@@ -5,6 +5,11 @@ because of its quota. We audited a free public copy instead:
 `huggingface.co/datasets/bobo-Josef/ManySig_ZF`. A third party made this copy. It has
 equalised signals for all 12 receivers and raw signals for only four (1-1, 2-1, 7-7, 8-8).
 
+Later the same day the team supplied the official `ManySig.pkl`, with raw and equalised signals for
+all 12 receivers. Its packets are not the same ones as in the public copy. Its SHA-256 is in
+[`official_file_check.json`](/results/track_b_wisig/official_file_check.json). It has 288,000 raw packets
+and no missing values. The experiments in [`docs/report_experiments/`](/docs/report_experiments/README.md) use it.
+
 Run it again with `scripts/track_b_wisig/audit_public_copy.py`. Output:
 [`public_copy_audit.json`](/results/track_b_wisig/public_copy_audit.json).
 
