@@ -28,12 +28,12 @@ chosen once and not tuned towards the published numbers. This checks our data ha
 | :-- | :-- | :-- |
 | One receiver, same day, raw | above 99% (Hanna et al., 2022) | 99.2%, lowest receiver 97.7% |
 | All 12 receivers, days 1 to 3 to day 4, raw | 88.4% (Singh et al., arXiv 2605.30364) | 90.1% |
-| Receiver 14-7 to 3-19, equalised | 33.3% (Yang et al., arXiv 2512.16648) | 23.9% (23.6 to 24.2 over 2 seeds) |
-| Receiver 1-1 to 1-19, equalised | 59.9% (Yang et al., arXiv 2512.16648) | 74.2% (72.5 to 75.9 over 2 seeds) |
-| Receiver 2-1 to 18-2, equalised | 21.8% (Yang et al., arXiv 2512.16648) | 35.6% (30.5 to 40.7 over 2 seeds) |
-| Receiver 7-7 to 8-8, equalised | 53.5% (Yang et al., arXiv 2512.16648) | 56.8% (54.6 to 59.1 over 2 seeds) |
-| Receiver 2-19 to 19-2, equalised | 62.9% (Yang et al., arXiv 2512.16648) | 57.2% (52.0 to 62.4 over 2 seeds) |
-| Receiver 20-1 to 7-14, equalised | 72.5% (Yang et al., arXiv 2512.16648) | 70.2% (68.7 to 71.7 over 2 seeds) |
+| Receiver 14-7 to 3-19, equalised | 33.3% (Yang et al., arXiv 2512.16648) | 23.0% (21.2 to 24.2 over 3 seeds) |
+| Receiver 1-1 to 1-19, equalised | 59.9% (Yang et al., arXiv 2512.16648) | 74.7% (72.5 to 75.9 over 3 seeds) |
+| Receiver 2-1 to 18-2, equalised | 21.8% (Yang et al., arXiv 2512.16648) | 39.2% (30.5 to 46.5 over 3 seeds) |
+| Receiver 7-7 to 8-8, equalised | 53.5% (Yang et al., arXiv 2512.16648) | 54.7% (50.3 to 59.1 over 3 seeds) |
+| Receiver 2-19 to 19-2, equalised | 62.9% (Yang et al., arXiv 2512.16648) | 59.1% (52.0 to 62.8 over 3 seeds) |
+| Receiver 20-1 to 7-14, equalised | 72.5% (Yang et al., arXiv 2512.16648) | 69.3% (67.4 to 71.7 over 3 seeds) |
 
 ## Run it again
 
